@@ -206,6 +206,7 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 - [x] Database test dipindah ke `erp_test`
 - [x] Perbaiki `DropdownMenu` yang terpotong ancestor ber-overflow (teleport ke `body` + posisi fixed)
 - [x] Tema default disetel ke light; opsi `system` tetap tersedia lewat ThemeToggle
+- [x] `search_path` PostgreSQL dan host/HTTPS dev server Vite dapat diatur lewat env
 
 ### 7.2 Modul MasterData *(inti selesai 2026-07-27)*
 
