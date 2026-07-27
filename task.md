@@ -205,6 +205,7 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 - [x] Hijaukan suite pengujian: `TrackLastActivity` tahan model setengah hydrate, `UserFactory` memuat ulang model & menghasilkan username yang lolos `alpha_dash`, test bawaan Breeze disesuaikan dengan aturan aplikasi
 - [x] Database test dipindah ke `erp_test`
 - [x] Perbaiki `DropdownMenu` yang terpotong ancestor ber-overflow (teleport ke `body` + posisi fixed)
+- [x] Tema default disetel ke light; opsi `system` tetap tersedia lewat ThemeToggle
 
 ### 7.2 Modul MasterData *(inti selesai 2026-07-27)*
 
