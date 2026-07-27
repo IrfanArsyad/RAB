@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Activity\App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\AdminLog;
 use App\Support\SearchFilterDto;
 use Illuminate\Http\Request;

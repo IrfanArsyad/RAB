@@ -6,9 +6,6 @@ namespace App\Providers;
 
 use App\Listeners\AuthEventListener;
 use App\Listeners\JobFailedListener;
-use Illuminate\Auth\Events\Failed;
-use Illuminate\Auth\Events\Login;
-use Illuminate\Auth\Events\Logout;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use Illuminate\Queue\Events\JobFailed;
 

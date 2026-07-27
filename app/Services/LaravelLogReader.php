@@ -22,9 +22,7 @@ class LaravelLogReader
      *                           `storage/logs/laravel.log` — reader akan
      *                           auto-discover laravel-YYYY-MM-DD.log files.
      */
-    public function __construct(private readonly string $logPath)
-    {
-    }
+    public function __construct(private readonly string $logPath) {}
 
     /**
      * Daftar file log yang akan dibaca. Daily channel pakai pola

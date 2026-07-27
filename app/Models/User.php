@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\UserSessionService;
 use App\Support\Traits\Searchable;
 use App\Support\Traits\SerializesDates;
 use App\Support\Traits\Sortable;
@@ -67,8 +68,8 @@ class User extends Authenticatable
         // Fast path: snapshot session yang dibuat saat login. Fallback ke
         // DB hanya kalau snapshot belum ada (mis. session lama, atau
         // request luar konteks user yang sedang login).
-        if (app()->bound('session.store') && session()->has(\App\Services\UserSessionService::SESSION_KEY)) {
-            $result = app(\App\Services\UserSessionService::class)->hasPermission($action, $module);
+        if (app()->bound('session.store') && session()->has(UserSessionService::SESSION_KEY)) {
+            $result = app(UserSessionService::class)->hasPermission($action, $module);
             if ($result !== null) {
                 return $result;
             }
@@ -79,8 +80,8 @@ class User extends Authenticatable
 
     public function canExtra(string $moduleName, string $action): bool
     {
-        if (app()->bound('session.store') && session()->has(\App\Services\UserSessionService::SESSION_KEY)) {
-            $snapshot = app(\App\Services\UserSessionService::class)->get();
+        if (app()->bound('session.store') && session()->has(UserSessionService::SESSION_KEY)) {
+            $snapshot = app(UserSessionService::class)->get();
             if ($snapshot !== null) {
                 if (! empty($snapshot['is_super_admin'])) {
                     return true;
@@ -88,7 +89,7 @@ class User extends Authenticatable
                 $entry = collect($snapshot['permissions'] ?? [])->first(fn ($p) => ($p['name'] ?? null) === $moduleName);
                 $extra = (array) ($entry['extra'] ?? []);
 
-                return in_array($action, $extra, true) || in_array(\App\Models\Role::WILDCARD, $extra, true);
+                return in_array($action, $extra, true) || in_array(Role::WILDCARD, $extra, true);
             }
         }
 
@@ -97,8 +98,8 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        if (app()->bound('session.store') && session()->has(\App\Services\UserSessionService::SESSION_KEY)) {
-            $snapshot = app(\App\Services\UserSessionService::class)->get();
+        if (app()->bound('session.store') && session()->has(UserSessionService::SESSION_KEY)) {
+            $snapshot = app(UserSessionService::class)->get();
             if ($snapshot !== null) {
                 return (bool) ($snapshot['is_super_admin'] ?? false);
             }

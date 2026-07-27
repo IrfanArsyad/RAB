@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\AccessControl\App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreModuleRequest extends FormRequest
 {
@@ -52,7 +53,7 @@ class StoreModuleRequest extends FormRequest
         ];
     }
 
-    public function withValidator(\Illuminate\Validation\Validator $validator): void
+    public function withValidator(Validator $validator): void
     {
         $validator->after(function ($validator) {
             $data = $this->all();
