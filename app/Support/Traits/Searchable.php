@@ -15,6 +15,8 @@ trait Searchable
             return $query;
         }
 
+        // $searchable opsional: model yang tidak mendeklarasikannya tetap boleh
+        // memakai trait ini, dan scope-nya menjadi no-op.
         $fields = property_exists($this, 'searchable') ? $this->searchable : [];
         if (empty($fields)) {
             return $query;

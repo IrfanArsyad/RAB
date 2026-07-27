@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\User;
@@ -25,10 +27,14 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create();
 
+        // `username` wajib (ProfileController::update), dan controller memakai
+        // back() — jadi asal request harus diset supaya redirect terarah.
         $response = $this
             ->actingAs($user)
+            ->from('/profile')
             ->patch('/profile', [
                 'name' => 'Test User',
+                'username' => 'test-user',
                 'email' => 'test@example.com',
             ]);
 
@@ -49,8 +55,10 @@ class ProfileTest extends TestCase
 
         $response = $this
             ->actingAs($user)
+            ->from('/profile')
             ->patch('/profile', [
                 'name' => 'Test User',
+                'username' => $user->username,
                 'email' => $user->email,
             ]);
 
@@ -67,6 +75,7 @@ class ProfileTest extends TestCase
 
         $response = $this
             ->actingAs($user)
+            ->from('/profile')
             ->delete('/profile', [
                 'password' => 'password',
             ]);
@@ -75,8 +84,9 @@ class ProfileTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect('/');
 
+        // User memakai SoftDeletes — barisnya masih ada, hanya deleted_at terisi.
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertSoftDeleted($user);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

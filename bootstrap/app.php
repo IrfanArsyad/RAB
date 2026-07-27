@@ -8,6 +8,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackLastActivity;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -59,6 +61,17 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (Throwable $e, Request $request) {
             if (! $request->header('X-Inertia') && ! $request->is('api/*')) {
+                return null;
+            }
+
+            /*
+             * Validasi dan otorisasi punya penanganan bawaan yang benar
+             * (redirect back membawa error, atau 422/403 untuk JSON). Kalau
+             * ikut ditangkap di sini, keduanya jatuh ke cabang `default` dan
+             * berubah jadi halaman 500 — form jadi tampak "error server"
+             * padahal isinya cuma kolom yang belum diisi.
+             */
+            if ($e instanceof ValidationException || $e instanceof AuthorizationException) {
                 return null;
             }
 

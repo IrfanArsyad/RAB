@@ -42,11 +42,45 @@ export interface MenuGroup {
     modules: ModuleNode[];
 }
 
-export interface Permissions {
+/**
+ * Bentuk mentah kolom jsonb Role: aksi → daftar module ID (atau `['*']`).
+ * Dikirim backend hanya bila snapshot session belum ada.
+ */
+export interface RolePermissions {
     read: Array<number | string>;
     create: Array<number | string>;
     update: Array<number | string>;
     delete: Array<number | string>;
+}
+
+/** Satu baris snapshot izin: sudah diratakan jadi boolean per aksi. */
+export interface ModulePermission {
+    name: string;
+    read: boolean;
+    create: boolean;
+    update: boolean;
+    delete: boolean;
+    extra: string[];
+}
+
+/**
+ * Bentuk yang dipakai UserSessionService: module ID → izin per aksi.
+ * Ini yang normal diterima frontend setelah user login.
+ */
+export type SnapshotPermissions = Record<string, ModulePermission>;
+
+/** Backend bisa mengirim salah satu dari dua bentuk di atas. */
+export type Permissions = RolePermissions | SnapshotPermissions;
+
+export interface AuthSnapshot {
+    role: {
+        id: number;
+        name: string;
+        display_name: string;
+        is_super_admin: boolean;
+    } | null;
+    is_super_admin: boolean;
+    accessible_modules: ModuleMap[];
 }
 
 export interface ModuleMap {
@@ -67,11 +101,11 @@ export interface AppConfig {
     fallback_locale: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export interface PageProps<T extends Record<string, unknown> = Record<string, unknown>> {
     auth: {
         user: User | null;
         permissions: Permissions | null;
+        snapshot: AuthSnapshot | null;
     };
     menu: MenuGroup[];
     modules: ModuleMap[];
