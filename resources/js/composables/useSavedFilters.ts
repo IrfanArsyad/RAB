@@ -9,7 +9,7 @@ import { computed, ref, watch } from 'vue';
  *   });
  *
  * View = { id: string; name: string; payload: { search: string; filters: object } }
- * Snapshot key: `laracorz.savedFilters.{scope}`.
+ * Snapshot key: `erp.savedFilters.{scope}`.
  */
 
 export interface SavedView {
@@ -28,7 +28,7 @@ export interface UseSavedFiltersOptions {
     };
 }
 
-const STORAGE_PREFIX = 'laracorz.savedFilters.';
+const STORAGE_PREFIX = 'erp.savedFilters.';
 
 function load(scope: string): SavedView[] {
     try {

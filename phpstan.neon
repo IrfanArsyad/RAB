@@ -16,3 +16,9 @@ parameters:
         # and `checkGenericClassInNonGenericObjectType` toggles (invalid since 2.0).
         - identifier: missingType.iterableValue
         - identifier: missingType.generics
+        # Traits Searchable/Sortable sengaja memeriksa property_exists karena
+        # $searchable/$sortable opsional bagi model pemakainya. PHPStan
+        # menganalisis trait dalam konteks tiap model, sehingga pada model yang
+        # mendeklarasikannya pemeriksaan itu terlihat selalu benar — padahal
+        # tetap dibutuhkan model yang tidak mendeklarasikannya.
+        - '#Call to function property_exists\(\) with \$this\(.+\) and ''(searchable|sortable)'' will always evaluate to true#'

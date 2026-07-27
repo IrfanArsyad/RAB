@@ -4,7 +4,7 @@ import id from './id';
 
 export type Locale = 'en' | 'id';
 
-const LOCALE_KEY = 'laracorz.locale';
+const LOCALE_KEY = 'erp.locale';
 export const SUPPORTED_LOCALES: Locale[] = ['en', 'id'];
 export const DEFAULT_LOCALE: Locale = 'en';
 

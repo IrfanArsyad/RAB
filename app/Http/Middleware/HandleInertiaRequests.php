@@ -10,6 +10,7 @@ use App\Services\MenuService;
 use App\Services\UserSessionService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -67,7 +68,7 @@ class HandleInertiaRequests extends Middleware
                 'locale' => app()->getLocale(),
                 'fallback_locale' => config('app.fallback_locale'),
             ],
-            'ziggy' => fn (): array => array_merge((new \Tighten\Ziggy\Ziggy)->toArray(), [
+            'ziggy' => fn (): array => array_merge((new Ziggy)->toArray(), [
                 'location' => $request->url(),
             ]),
         ];

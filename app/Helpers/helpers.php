@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Services\AdminLogService;
+use App\Services\SettingService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 if (! function_exists('format_date')) {
     function format_date(mixed $value, string $style = 'short'): string
@@ -13,7 +17,7 @@ if (! function_exists('format_date')) {
 
         try {
             $date = $value instanceof Carbon ? $value : Carbon::parse($value);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return '-';
         }
 
@@ -48,11 +52,11 @@ if (! function_exists('admin_log')) {
     function admin_log(
         string $action,
         string $description,
-        ?\Illuminate\Database\Eloquent\Model $model = null,
+        ?Model $model = null,
         array $old = [],
         array $new = [],
     ): void {
-        app(\App\Services\AdminLogService::class)->log(
+        app(AdminLogService::class)->log(
             action: $action,
             description: $description,
             model: $model,
@@ -68,18 +72,18 @@ if (! function_exists('system_log')) {
         string $channel,
         string $message,
         array $context = [],
-        ?\Throwable $e = null,
+        ?Throwable $e = null,
     ): void {
         if ($e !== null) {
             $context['exception'] = $e->getMessage();
         }
-        \Illuminate\Support\Facades\Log::channel($channel)->log($level, $message, $context);
+        Log::channel($channel)->log($level, $message, $context);
     }
 }
 
 if (! function_exists('setting')) {
     function setting(string $key, mixed $default = null): mixed
     {
-        return app(\App\Services\SettingService::class)->get($key, $default);
+        return app(SettingService::class)->get($key, $default);
     }
 }

@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Models\Module;
 use App\Models\ModuleGroup;
 use App\Models\User;
-use App\Services\UserSessionService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 

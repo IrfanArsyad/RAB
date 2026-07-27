@@ -97,7 +97,7 @@ const actionItems = computed<PaletteItem[]>(() => [
 
 /* ───── 3. Recent visits — disimpan di localStorage ───── */
 
-const RECENT_KEY = 'laracorz.recent-paths';
+const RECENT_KEY = 'erp.recent-paths';
 const recentItems = ref<PaletteItem[]>([]);
 
 function loadRecent(): void {

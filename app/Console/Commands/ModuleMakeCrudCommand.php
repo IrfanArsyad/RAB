@@ -12,7 +12,7 @@ class ModuleMakeCrudCommand extends Command
 {
     protected $signature = 'module:make-crud {module} {model}';
 
-    protected $description = 'Generate scaffold modul CRUD (Model, Controller, migration, Config/menu, routes, Vue index/create/edit, css) dari stubs/laracorz.';
+    protected $description = 'Generate scaffold modul CRUD (Model, Controller, migration, Config/menu, routes, Vue index/create/edit, css) dari stubs/erp.';
 
     public function handle(): int
     {
@@ -41,9 +41,9 @@ class ModuleMakeCrudCommand extends Command
             '{{snake}}' => Str::snake($module),
         ];
 
-        $stubsDir = base_path('stubs/laracorz');
+        $stubsDir = base_path('stubs/erp');
         if (! File::isDirectory($stubsDir)) {
-            $this->error('Stubs tidak ditemukan di stubs/laracorz/');
+            $this->error('Stubs tidak ditemukan di stubs/erp/');
 
             return self::FAILURE;
         }

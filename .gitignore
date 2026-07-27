@@ -33,7 +33,9 @@
 .phpunit.result.cache
 /.phpunit.cache
 /.codex
-/.claude
+/.claude/*
+# Panduan kerja dibagikan ke seluruh tim; pengaturan lokal tetap diabaikan.
+!/.claude/skills/
 /.cursor
 /.idea
 /.nova

@@ -1,0 +1,10 @@
+/* Style modul MasterData.
+ * Di-load otomatis oleh resolver app.ts saat halaman modul dibuka.
+ * Sebagian besar tampilan sudah tertangani utility Tailwind + komponen UI,
+ * jadi berkas ini hanya memuat penyesuaian yang sulit ditulis sebagai utility.
+ */
+
+/* Kolom kode selalu monospace dan tidak ikut melebar walau isinya pendek. */
+.master-data-page .font-mono {
+    font-variant-ligatures: none;
+}

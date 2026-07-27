@@ -23,15 +23,15 @@ const page = usePage();
             />
             <div class="relative flex items-center gap-2">
                 <div class="flex h-8 w-8 items-center justify-center rounded-md bg-white/15 backdrop-blur ring-1 ring-white/20">
-                    <span class="text-sm font-bold">{{ (page.props.app?.name ?? 'L').charAt(0) }}</span>
+                    <span class="text-sm font-bold">{{ (page.props.app?.name ?? 'E').charAt(0) }}</span>
                 </div>
-                <h1 class="text-lg font-semibold tracking-tight">{{ page.props.app?.name ?? 'LaraCorz' }}</h1>
+                <h1 class="text-lg font-semibold tracking-tight">{{ page.props.app?.name ?? 'ERP' }}</h1>
             </div>
             <div class="relative space-y-3">
                 <blockquote class="text-balance text-2xl font-medium leading-snug">
-                    “Bangun aplikasi Laravel + Vue production-ready dari satu core yang rapi.”
+                    “Satu sistem untuk penawaran, kontrak, penagihan, dan biaya proyek.”
                 </blockquote>
-                <p class="text-sm text-white/70">— LaraCorz</p>
+                <p class="text-sm text-white/70">— ERP Kontraktor &amp; Interior</p>
             </div>
         </div>
 
@@ -43,13 +43,13 @@ const page = usePage();
                         {{ title }}
                     </h2>
                     <p class="mb-6 text-sm text-[var(--text-muted)]">
-                        Masuk ke <strong class="text-[var(--text-default)]">{{ page.props.app?.name ?? 'LaraCorz' }}</strong> untuk melanjutkan.
+                        Masuk ke <strong class="text-[var(--text-default)]">{{ page.props.app?.name ?? 'ERP' }}</strong> untuk melanjutkan.
                     </p>
                     <slot />
                 </div>
             </div>
             <footer class="pt-6 text-xs text-[var(--text-muted)] text-center">
-                &copy; {{ new Date().getFullYear() }} LaraCorz · Created by
+                &copy; {{ new Date().getFullYear() }} ERP · Created by
                 <a
                     href="https://studiolab.id"
                     target="_blank"

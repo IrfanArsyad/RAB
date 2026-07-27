@@ -1,19 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * Root aplikasi tidak menyajikan halaman sendiri — `routes/web.php`
+     * mengalihkannya ke dashboard, yang lalu dijaga middleware `auth`.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_root_redirects_to_dashboard(): void
     {
-        $response = $this->get('/');
+        $this->get('/')->assertRedirect(route('dashboard'));
+    }
 
-        $response->assertStatus(200);
+    public function test_dashboard_requires_authentication(): void
+    {
+        $this->get('/dashboard')->assertRedirect(route('login'));
     }
 }

@@ -28,7 +28,16 @@ class SettingService
 
     public function get(string $key, mixed $default = null): mixed
     {
-        return data_get($this->all(), $key, $default);
+        $all = $this->all();
+
+        // Key setting disimpan datar dan mengandung titik ("app.name"), sedangkan
+        // data_get() memperlakukan titik sebagai pemisah jalur. Cocokkan key utuh
+        // lebih dulu, baru jatuh ke data_get untuk nilai yang memang bersarang.
+        if (array_key_exists($key, $all)) {
+            return $all[$key];
+        }
+
+        return data_get($all, $key, $default);
     }
 
     public function set(string $key, mixed $value, string $group = 'general', string $type = 'text'): Setting

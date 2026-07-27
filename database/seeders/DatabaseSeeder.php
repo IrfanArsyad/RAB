@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             AdminUserSeeder::class,
             SettingsSeeder::class,
+            MasterDataSeeder::class,
 
             // Sample data — comment kalau gak mau di-seed di production
             SampleRolesSeeder::class,

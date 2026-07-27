@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\General\App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-
 use App\Services\FileService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
