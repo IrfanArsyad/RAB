@@ -14,9 +14,9 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: laracorz
+          POSTGRES_USER: erp
           POSTGRES_PASSWORD: secret
-          POSTGRES_DB: laracorz_test
+          POSTGRES_DB: erp_test
         ports:
           - 5432:5432
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
@@ -38,8 +38,8 @@ jobs:
           cp .env.example .env
           sed -i "s|DB_CONNECTION=.*|DB_CONNECTION=pgsql|" .env
           sed -i "s|DB_HOST=.*|DB_HOST=127.0.0.1|" .env
-          sed -i "s|DB_DATABASE=.*|DB_DATABASE=laracorz_test|" .env
-          sed -i "s|DB_USERNAME=.*|DB_USERNAME=laracorz|" .env
+          sed -i "s|DB_DATABASE=.*|DB_DATABASE=erp_test|" .env
+          sed -i "s|DB_USERNAME=.*|DB_USERNAME=erp|" .env
           sed -i "s|DB_PASSWORD=.*|DB_PASSWORD=secret|" .env
           php artisan key:generate
 

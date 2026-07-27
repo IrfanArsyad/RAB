@@ -15,7 +15,7 @@ const page = usePage();
 const { t } = useI18n();
 const { groupLabel } = useNavLabel();
 const menu = computed<MenuGroup[]>(() => (page.props.menu as MenuGroup[]) ?? []);
-const appName = computed(() => (page.props.app as { name?: string })?.name ?? 'LaraCorz');
+const appName = computed(() => (page.props.app as { name?: string })?.name ?? 'ERP');
 const initial = computed(() => appName.value.charAt(0).toUpperCase());
 </script>
 

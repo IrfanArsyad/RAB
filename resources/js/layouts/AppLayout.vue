@@ -63,7 +63,7 @@ watch(
             </main>
             <footer class="mt-auto px-4 md:px-8 lg:px-10 py-4 text-xs text-[var(--text-muted)] flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
                 <span>
-                    &copy; {{ new Date().getFullYear() }} LaraCorz
+                    &copy; {{ new Date().getFullYear() }} ERP
                 </span>
                 <a
                     href="https://studiolab.id"

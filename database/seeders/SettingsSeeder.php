@@ -16,7 +16,7 @@ class SettingsSeeder extends Seeder
     {
         $defaults = [
             // ───── GENERAL ─────────────────────────────────────────────────
-            ['key' => 'app.name', 'group' => 'general', 'type' => 'text', 'label' => 'Application name', 'description' => 'Nama aplikasi yang muncul di sidebar & email.', 'value' => 'LaraCorz', 'order' => 1],
+            ['key' => 'app.name', 'group' => 'general', 'type' => 'text', 'label' => 'Application name', 'description' => 'Nama aplikasi yang muncul di sidebar & email.', 'value' => 'ERP', 'order' => 1],
             ['key' => 'app.tagline', 'group' => 'general', 'type' => 'text', 'label' => 'Tagline', 'description' => 'Slogan singkat (opsional).', 'value' => 'Core Laravel + Vue Modular', 'order' => 2],
             ['key' => 'app.description', 'group' => 'general', 'type' => 'textarea', 'label' => 'Description', 'description' => 'Deskripsi panjang untuk SEO & onboarding.', 'value' => '', 'order' => 3],
             ['key' => 'app.timezone', 'group' => 'general', 'type' => 'select', 'label' => 'Default timezone', 'description' => 'Timezone untuk tampilan tanggal/waktu.', 'value' => 'Asia/Jakarta', 'order' => 4],
@@ -29,7 +29,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'branding.brand_color', 'group' => 'branding', 'type' => 'color', 'label' => 'Brand color', 'description' => 'Warna primer untuk button & accent (HEX).', 'value' => '#6366f1', 'order' => 3],
 
             // ───── EMAIL / SMTP ────────────────────────────────────────────
-            ['key' => 'mail.from_name', 'group' => 'email', 'type' => 'text', 'label' => 'From name', 'description' => 'Nama pengirim email default.', 'value' => 'LaraCorz', 'order' => 1],
+            ['key' => 'mail.from_name', 'group' => 'email', 'type' => 'text', 'label' => 'From name', 'description' => 'Nama pengirim email default.', 'value' => 'ERP', 'order' => 1],
             ['key' => 'mail.from_address', 'group' => 'email', 'type' => 'email', 'label' => 'From address', 'description' => 'Alamat email pengirim default.', 'value' => 'noreply@example.com', 'order' => 2],
             ['key' => 'mail.host', 'group' => 'email', 'type' => 'text', 'label' => 'SMTP host', 'description' => 'Server SMTP (mis. smtp.gmail.com).', 'value' => 'smtp.mailtrap.io', 'order' => 3],
             ['key' => 'mail.port', 'group' => 'email', 'type' => 'number', 'label' => 'SMTP port', 'description' => 'Port SMTP (587 untuk TLS, 465 untuk SSL).', 'value' => 587, 'order' => 4],

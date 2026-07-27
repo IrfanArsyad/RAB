@@ -6,7 +6,7 @@ import { createApp, h, type DefineComponent } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { i18n } from './i18n';
 
-const appName = import.meta.env.VITE_APP_NAME || 'LaraCorz';
+const appName = import.meta.env.VITE_APP_NAME || 'ERP';
 
 const corePages = import.meta.glob<DefineComponent>('./pages/**/*.vue');
 const modulePages = import.meta.glob<DefineComponent>(

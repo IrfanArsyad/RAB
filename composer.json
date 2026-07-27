@@ -2,8 +2,8 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/laravel",
     "type": "project",
-    "description": "LaraCorz — Laravel 13 + Vue 3 + Inertia 2 modular core.",
-    "keywords": ["laravel", "framework", "core", "modular"],
+    "description": "ERP — Laravel 13 + Vue 3 + Inertia 2, ERP modular untuk kontraktor & desain interior.",
+    "keywords": ["laravel", "erp", "kontraktor", "modular"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
