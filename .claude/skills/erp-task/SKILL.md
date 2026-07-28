@@ -12,7 +12,8 @@ description: Menjaga task.md tetap sinkron dengan kode. Pakai setiap kali menyel
 Sebelum memulai tugas apa pun di repo ini, baca `task.md` untuk tahu:
 - modul mana yang sudah ada dan statusnya (§5)
 - utang teknis yang sudah diketahui (§6) — jangan laporkan ulang sebagai temuan baru
-- keputusan arsitektur yang sudah diambil (§8) — jangan usulkan yang bertentangan tanpa menulis ADR baru
+- urutan pengerjaan & ketergantungan antar modul (§7.0) — jangan mulai modul yang prasyaratnya belum siap
+- keputusan arsitektur yang sudah diambil (§9) — jangan usulkan yang bertentangan tanpa menulis ADR baru
 - istilah domain yang berlaku (§2) — pakai persis, jangan bikin sinonim
 
 ## Kapan wajib update
@@ -24,8 +25,8 @@ Sebelum memulai tugas apa pun di repo ini, baca `task.md` untuk tahu:
 | Tabel atau kolom database berubah | §5, dan ADR bila menyangkut keputusan |
 | Aturan/larangan arsitektur berubah | §4 + `docs/ARCHITECTURE.md` |
 | Utang teknis ditemukan | §6 tabel utang teknis, beri ID `UT-n` |
-| Utang teknis dibereskan | §6 — hapus barisnya, catat di §10 |
-| Keputusan arsitektur diambil/berubah | §8 — **tambah ADR baru**, jangan timpa yang lama |
+| Utang teknis dibereskan | §6 — hapus barisnya, catat di §11 |
+| Keputusan arsitektur diambil/berubah | §9 — **tambah ADR baru**, jangan timpa yang lama |
 | Istilah domain baru dipakai di kode | §2 Glosarium |
 
 **Tidak perlu update:** typo, penyesuaian gaya, rename variabel lokal, atau perubahan yang tidak mengubah perilaku.
@@ -34,7 +35,9 @@ Sebelum memulai tugas apa pun di repo ini, baca `task.md` untuk tahu:
 
 1. Ubah bagian yang relevan **di commit yang sama** dengan perubahan kodenya. Dokumen yang menyusul di commit terpisah hampir selalu terlupakan.
 2. Perbarui tanggal *Terakhir diperbarui* di tabel kepala dokumen.
-3. Tambahkan satu baris ke §10 Riwayat perubahan — tanggal + kalimat yang menyebut *apa yang berubah untuk pengguna atau pengembang*, bukan nama file yang disentuh.
+3. Tambahkan satu baris ke §11 Riwayat perubahan — tanggal + kalimat yang menyebut *apa yang berubah untuk pengguna atau pengembang*, bukan nama file yang disentuh.
+
+Sebuah task hanya boleh dicentang kalau seluruh **Definition of Done (§8)** terpenuhi. Kalau ada syarat yang dilewati, tulis alasannya dan biarkan tetap terbuka.
 
 ## Gaya penulisan
 

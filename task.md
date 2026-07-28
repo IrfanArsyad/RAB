@@ -1,7 +1,7 @@
 # task.md — ERP Kontraktor & Interior
 
 > **Dokumen kendali proyek.** Sumber kebenaran untuk *apa yang dibangun*, *kenapa*, dan *sudah sampai mana*.
-> Wajib ikut diperbarui pada setiap perubahan kode. Aturan pembaruan ada di [§9](#9-aturan-pemeliharaan-dokumen-ini).
+> Wajib ikut diperbarui pada setiap perubahan kode. Aturan pembaruan ada di [§10](#10-aturan-pemeliharaan-dokumen-ini).
 
 | | |
 |---|---|
@@ -10,7 +10,8 @@
 | **Stack** | PHP 8.3 · Laravel 13 · Inertia 2 · Vue 3 + TS · Tailwind 4 · PostgreSQL · nwidart/laravel-modules |
 | **Arsitektur** | Modular monolith, Controller → Action/Service → Repository (detail di [§4](#4-aturan-arsitektur)) |
 | **Database** | `rab` (PostgreSQL) · database test: `erp_test` |
-| **Terakhir diperbarui** | 2026-07-28 · gabung branch `iki` & `arkan`, perbaikan penomoran kode |
+| **Terakhir diperbarui** | 2026-07-28 · breakdown penuh 11 modul (134 task) |
+| **Progres** | 20 / 134 task selesai · fase 1 sedang berjalan |
 
 ---
 
@@ -196,6 +197,41 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 
 ## 7. Backlog kerja
 
+### 7.0 Urutan pengerjaan & ketergantungan
+
+Urutan di bawah bukan selera, melainkan mengikuti arah aliran data. Mengerjakan modul sebelum prasyaratnya siap berarti menyimpan teks bebas yang nanti harus dimigrasi — persis masalah yang sekarang jadi UT-2 dan UT-3.
+
+```
+MasterData ✅ ──┬─> Sales ─────┬─> Accounting ──> Reporting
+                │              │        ▲
+                │              └─> AR   │
+                │                       │
+                ├─> Purchasing ─> AP ───┘
+                │        │
+                │        └─> Inventory
+                │
+                └─> AHSP ──> RAP ──┬─> Job Costing ──> Reporting
+                                   │
+Project ──> Opname ──> Termin ─────┘
+   └──> Subkontraktor ──> AP
+```
+
+**Aturan urutan yang mengikat:**
+
+| Modul | Tidak boleh mulai sebelum | Alasan |
+|---|---|---|
+| Sales | UT-1, UT-2, UT-3 beres | Kalau tidak, dokumen penjualan lahir dengan uang `float` dan klien berupa teks |
+| Accounting | COA + Pajak ada, Sales terbit dokumen | Jurnal butuh akun dan sumber transaksi |
+| Inventory | Purchasing | Stok bertambah dari penerimaan barang |
+| RAP | AHSP | Anggaran pelaksanaan dihitung dari komponen harga |
+| Job Costing | Purchasing + RAP | Butuh biaya aktual dan anggaran untuk dibandingkan |
+| Opname | Project | Progres diukur per proyek |
+| Reporting | Accounting + Job Costing | Laporan menarik dari keduanya |
+
+**Ukuran relatif** (bukan estimasi hari — sesuaikan dengan kecepatan tim): S = ≤5 task · M = 6–12 task · L = >12 task.
+
+---
+
 ### 7.1 Sekarang — fondasi & identitas *(selesai 2026-07-27)*
 
 - [x] Ganti seluruh identitas `LaraCorz` menjadi `ERP`
@@ -226,28 +262,252 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 - [ ] Pindahkan daftar satuan yang masih di-hardcode di `InvoiceController::units()` agar membaca tabel `units`
 - [ ] Konversi uang modul Invoice ke `Money`/string (menutup UT-1)
 
-### 7.3 Berikutnya — modul Sales
+### 7.3 Pelunasan utang teknis pemblokir — **kerjakan lebih dulu** · S
 
-- [ ] Lebur modul `Invoice` menjadi `Sales/Quotation` dengan tetap mempertahankan struktur RAB berjenjang
-- [ ] Sambungkan RAB ke `customers` dan `items` (menutup UT-2 dan UT-3)
-- [ ] Versi & revisi penawaran (revisi tidak menimpa versi lama)
-- [ ] Status dokumen: draft → diajukan → disetujui → ditolak → kedaluwarsa
-- [ ] Kontrak: nilai, termin, retensi, masa pemeliharaan
-- [ ] Invoice termin yang mengacu kontrak, dengan validasi tidak melebihi sisa nilai kontrak
-- [ ] Pembayaran & kartu piutang (AR)
-- [ ] Cetak: penawaran, kontrak, invoice, kuitansi
+Tiga hal ini memblokir modul Sales. Selama belum beres, setiap dokumen baru menambah data yang nanti harus dimigrasi.
 
-### 7.4 Berikutnya — modul Accounting
-
-- [ ] Jurnal umum + buku besar
-- [ ] Posting otomatis dari invoice dan pembayaran lewat domain event
-- [ ] Kas & bank + rekonsiliasi sederhana
-- [ ] Neraca saldo, laba-rugi, neraca
-- [ ] Penguncian periode (dokumen terkunci tidak bisa diubah)
+- [ ] **UT-1** Konversi uang modul Invoice ke `Money`/string: cast `decimal:2`, hitung dengan BCMath, kirim string ke frontend, sesuaikan `summary.ts` dan builder Vue
+- [ ] **UT-2** Tambah `customer_id` di `invoices`, backfill dari `client_name`, jadikan wajib
+- [ ] **UT-3** Tambah `item_id` dan `unit_id` di `invoice_items` (nullable — baris bebas tetap boleh), autocomplete dari master saat mengetik uraian
+- [ ] **UT-8** Pindahkan pembangkitan kode ke saat simpan di dalam transaksi, bukan saat form dibuka
+- [ ] `InvoiceController::units()` dihapus, kolom satuan membaca tabel `units`
 
 ---
 
-## 8. Keputusan arsitektur (ADR)
+### 7.4 Modul Sales — penawaran sampai piutang · L
+
+**Tujuan:** satu alur dari penawaran yang disetujui sampai uang masuk, tanpa mengetik ulang nilai di dokumen mana pun.
+
+**Tabel:** `quotations`, `quotation_items`, `contracts`, `contract_terms`, `sales_invoices`, `sales_invoice_lines`, `payments`, `payment_allocations`
+
+**Aturan bisnis yang wajib ditegakkan di server:**
+- Invoice tidak boleh melebihi nilai kontrak dikurangi yang sudah ditagih
+- Total termin harus 100% nilai kontrak; retensi dihitung terpisah
+- Penawaran yang sudah disetujui tidak bisa diubah — revisi membuat versi baru
+- Pembayaran tidak boleh melebihi sisa tagihan invoice
+
+**Penawaran (Quotation)**
+- [ ] Lebur modul `Invoice` jadi `Sales/Quotation`, pertahankan struktur RAB berjenjang
+- [ ] Enum status: `draft` → `sent` → `approved` / `rejected` / `expired`
+- [ ] Action `SubmitQuotation`, `ApproveQuotation`, `RejectQuotation` — masing-masing transaksional
+- [ ] Versi & revisi: `parent_id` + `version`, revisi tidak menimpa versi lama
+- [ ] Masa berlaku penawaran + job harian penanda `expired`
+- [ ] Cetak penawaran A4 (pakai ulang layout cetak RAB yang sudah ada)
+
+**Kontrak**
+- [ ] Tabel `contracts`: nomor, penawaran asal, nilai, tanggal mulai/selesai, retensi %, masa pemeliharaan
+- [ ] Action `CreateContractFromQuotation` — nilai disalin dari penawaran, tidak diketik ulang
+- [ ] Termin: baris `contract_terms` (nama, dasar %, atau milestone tanggal)
+- [ ] Validasi total termin = 100%
+- [ ] Addendum/CCO: dokumen perubahan yang menambah/mengurangi nilai kontrak, berversi
+- [ ] Cetak kontrak & berita acara
+
+**Invoice & piutang**
+- [ ] Tabel `sales_invoices` mengacu kontrak + termin
+- [ ] Action `IssueInvoice` dengan validasi sisa nilai kontrak
+- [ ] Pajak: PPN dan PPh final jasa konstruksi diambil dari master pajak — tarif tidak ditulis di kode
+- [ ] Jatuh tempo otomatis dari `payment_term_days` milik pelanggan
+- [ ] Invoice retensi: terbit setelah masa pemeliharaan lewat
+- [ ] Tabel `payments` + `payment_allocations` (satu pembayaran boleh menutup beberapa invoice)
+- [ ] Kartu piutang per pelanggan + umur piutang (aging)
+- [ ] Event `InvoiceIssued`, `PaymentReceived` — dikonsumsi Accounting
+- [ ] Cetak invoice, faktur, dan kuitansi
+- [ ] Test: batas nilai kontrak, total termin, pembayaran berlebih, alur status
+
+---
+
+### 7.5 Modul Accounting — pembukuan · L
+
+**Tujuan:** setiap transaksi berujung di buku besar tanpa entri manual, dan periode yang sudah ditutup tidak bisa diubah.
+
+**Tabel:** `accounts` (COA), `taxes`, `journals`, `journal_lines`, `accounting_periods`, `cash_accounts`, `cash_transactions`
+
+**Master pendukung** *(sisa dari MasterData)*
+- [ ] Tabel & CRUD `accounts`: kode, nama, tipe (aset/kewajiban/ekuitas/pendapatan/beban), induk, level, status
+- [ ] Tabel & CRUD `taxes`: nama, tarif, jenis (PPN keluaran/masukan, PPh final), akun terkait
+- [ ] Seeder COA dasar untuk kontraktor + pajak standar
+- [ ] Pemetaan akun default: piutang, utang, pendapatan proyek, beban material/upah/subkon, kas, bank, PPN, retensi
+
+**Jurnal & buku besar**
+- [ ] Tabel `journals` + `journal_lines`, validasi debit = kredit
+- [ ] Action `PostJournalEntry` — transaksional, menolak jurnal tidak seimbang
+- [ ] Listener posting otomatis dari `InvoiceIssued`, `PaymentReceived`, penerimaan barang, invoice supplier
+- [ ] Jurnal balik untuk pembatalan — dokumen terposting tidak pernah di-`UPDATE`
+- [ ] Buku besar per akun dengan saldo berjalan
+- [ ] Jurnal umum manual (untuk penyesuaian) dengan izin terpisah
+
+**Kas & bank**
+- [ ] Tabel `cash_accounts` (kas, bank) + `cash_transactions`
+- [ ] Penerimaan, pengeluaran, dan transfer antar kas
+- [ ] Rekonsiliasi sederhana: tandai transaksi yang sudah cocok dengan rekening koran
+
+**Periode & laporan**
+- [ ] Tabel `accounting_periods` + Action `ClosePeriod`
+- [ ] Penguncian: dokumen pada periode tertutup ditolak saat diubah
+- [ ] Neraca saldo
+- [ ] Laba rugi
+- [ ] Neraca
+- [ ] Test: keseimbangan jurnal, posting otomatis tiap event, penolakan pada periode terkunci
+
+---
+
+### 7.6 Modul Purchasing — pengadaan sampai utang · M
+
+**Tujuan:** biaya masuk sistem lewat dokumen, bukan lewat catatan terpisah, dan setiap biaya menempel ke proyek.
+
+**Tabel:** `purchase_requests`, `purchase_orders`, `purchase_order_lines`, `goods_receipts`, `purchase_invoices`, `supplier_payments`
+
+- [ ] PR (permintaan pembelian) dengan persetujuan berjenjang
+- [ ] PO mengacu PR, ke `suppliers`, wajib punya `project_id` untuk job costing
+- [ ] Penerimaan barang (sebagian maupun penuh) — memicu penambahan stok
+- [ ] Invoice supplier mengacu PO dan penerimaan; validasi tidak melebihi nilai PO
+- [ ] Pembayaran supplier + kartu utang (AP) + umur utang
+- [ ] Event `GoodsReceived`, `PurchaseInvoiceRecorded` untuk Accounting
+- [ ] Cetak PR, PO, dan berita acara penerimaan
+- [ ] Test: batas nilai PO, penerimaan bertahap, pembayaran berlebih
+
+---
+
+### 7.7 Modul Inventory — stok material · M
+
+**Tujuan:** tahu material apa yang ada, di mana, dan sudah terpakai berapa.
+
+**Tabel:** `warehouses`, `stock_movements`, `stock_balances`, `stock_opnames`, `stock_opname_lines`
+
+- [ ] Master gudang/lokasi proyek
+- [ ] Kartu stok: mutasi masuk, keluar, transfer, penyesuaian — **append-only**
+- [ ] Saldo stok sebagai hasil agregasi mutasi, bukan kolom yang di-`UPDATE` langsung
+- [ ] Pengeluaran material ke proyek (memicu biaya proyek)
+- [ ] Stock opname + jurnal selisih
+- [ ] Metode penilaian persediaan — **butuh ADR** (rata-rata bergerak vs FIFO)
+- [ ] Test: mutasi tidak pernah membuat saldo negatif tanpa izin, opname menghasilkan selisih yang benar
+
+---
+
+### 7.8 Modul AHSP — analisa harga satuan · M
+
+**Tujuan:** harga satuan pekerjaan menjadi **hasil hitung** dari komponen, bukan angka ketikan yang berbeda tiap proyek.
+
+**Tabel:** `work_analyses`, `work_analysis_components`
+
+- [ ] Tabel analisa: satu item bertipe `work` punya banyak komponen
+- [ ] Komponen = item bertipe bahan/upah/alat + koefisien
+- [ ] Hitung harga satuan = Σ (koefisien × harga dasar komponen), memakai `Money`
+- [ ] Overhead & profit sebagai persentase yang bisa diatur
+- [ ] Versi analisa: perubahan harga dasar tidak boleh mengubah RAB yang sudah disetujui
+- [ ] Tarik analisa ke baris RAB — harga satuan terisi otomatis, masih boleh ditimpa manual dengan alasan
+- [ ] Impor AHSP dari template/SNI (opsional, format CSV)
+- [ ] Test: perhitungan berjenjang, pembulatan sekali di akhir, versi terkunci
+
+---
+
+### 7.9 Modul RAP & Job Costing — untung rugi per proyek · L
+
+**Tujuan:** menjawab "proyek ini masih untung atau tidak" **saat proyek masih berjalan**, bukan setelah selesai.
+
+**Tabel:** `budget_plans`, `budget_plan_lines`, `project_costs`
+
+- [ ] RAP: anggaran biaya internal per proyek, diturunkan dari RAB
+- [ ] Selisih RAB − RAP = margin rencana, ditampilkan sejak awal
+- [ ] Setiap transaksi biaya (PO, pengeluaran material, upah, subkon) wajib punya `project_id`
+- [ ] Akumulasi biaya aktual per proyek per kategori pekerjaan
+- [ ] Laporan anggaran vs realisasi dengan penanda pelampauan
+- [ ] Proyeksi biaya sampai selesai (estimate at completion)
+- [ ] Test: pembebanan biaya, agregasi per kategori, deteksi pelampauan anggaran
+
+---
+
+### 7.10 Modul Project — induk semua dokumen operasional · M
+
+**Tujuan:** proyek sebagai poros; semua dokumen dan biaya menempel padanya.
+
+**Tabel:** `projects`, `project_members`, `project_documents`, `project_milestones`
+
+- [ ] Master proyek: kode, nama, pelanggan, kontrak, lokasi, tanggal mulai/selesai, status
+- [ ] Tim proyek + peran (manajer, pengawas, drafter)
+- [ ] Milestone & jadwal sederhana
+- [ ] Penyimpanan dokumen (gambar kerja, foto, izin) memakai `FileService` yang sudah ada
+- [ ] Dashboard proyek: progres, tagihan, biaya, sisa anggaran dalam satu layar
+- [ ] Test: izin akses per proyek, kelengkapan relasi dokumen
+
+---
+
+### 7.11 Modul Opname & Progress — dasar penagihan · M
+
+**Tujuan:** termin ditagih berdasarkan progres yang tercatat, bukan berdasarkan ingatan.
+
+**Tabel:** `progress_reports`, `progress_report_lines`
+
+- [ ] Opname per baris pekerjaan RAB: volume terpasang periode ini
+- [ ] Progres kumulatif per pekerjaan dan per proyek (bobot dari nilai RAB)
+- [ ] Validasi volume kumulatif tidak melebihi volume kontrak
+- [ ] Persetujuan opname oleh pengawas sebelum bisa ditagih
+- [ ] Terbitkan invoice termin dari opname yang disetujui
+- [ ] Lampiran foto per baris opname
+- [ ] Test: batas volume, perhitungan bobot progres, alur persetujuan
+
+---
+
+### 7.12 Modul Subkontraktor — SPK dan pembayarannya · M
+
+**Tujuan:** pekerjaan yang diborongkan punya jejak dokumen yang sama rapinya dengan penjualan.
+
+**Tabel:** `work_orders`, `work_order_lines`, `work_order_terms`, `work_order_progress`
+
+- [ ] SPK ke subkontraktor/mandor mengacu proyek dan lingkup pekerjaan
+- [ ] Termin dan retensi subkon (cerminan sisi penjualan)
+- [ ] Opname pekerjaan subkon sebagai dasar pembayaran
+- [ ] Pembayaran subkon masuk AP + biaya proyek
+- [ ] Cetak SPK & berita acara
+- [ ] Test: batas nilai SPK, retensi, alur opname → bayar
+
+---
+
+### 7.13 Modul Reporting — laporan lintas modul · M
+
+- [ ] Laba rugi per proyek (pendapatan − biaya aktual)
+- [ ] Umur piutang & umur utang
+- [ ] Arus kas masuk/keluar per periode
+- [ ] Rekap penjualan per pelanggan & per periode
+- [ ] Realisasi anggaran seluruh proyek berjalan
+- [ ] Ekspor Excel memakai `maatwebsite/excel` yang sudah terpasang
+- [ ] Penjadwalan laporan berkala lewat email (opsional)
+
+---
+
+### 7.14 Lintas modul — dikerjakan menyusul, bukan di akhir · M
+
+- [ ] Alur persetujuan generik (siapa menyetujui dokumen apa pada nilai berapa)
+- [ ] Notifikasi in-app + email untuk dokumen menunggu persetujuan dan invoice jatuh tempo
+- [ ] Lampiran berkas generik untuk semua dokumen
+- [ ] Nomor dokumen yang bisa diatur polanya per jenis dokumen
+- [ ] Dashboard eksekutif: proyek berjalan, tagihan tertunggak, kas
+- [ ] Impor data awal dari spreadsheet (pelanggan, item, harga)
+- [ ] Backup & restore terjadwal
+- [ ] Audit trail dokumen keuangan (siapa mengubah apa, kapan) di luar `admin_logs`
+
+---
+
+## 8. Definition of Done
+
+Sebuah task baru boleh dicentang kalau **semuanya** terpenuhi. Kalau ada yang dilewati, tulis alasannya di task, jangan dicentang diam-diam.
+
+| # | Syarat |
+|---|---|
+| 1 | Aturan bisnis ditegakkan **di server**, bukan hanya di UI |
+| 2 | Operasi yang menyentuh >1 tabel dibungkus `DB::transaction()` |
+| 3 | Angka uang memakai `Money`; tidak ada `float` di jalur perhitungan |
+| 4 | Route dilindungi `module.permission` dengan aksi yang benar; `FormRequest::authorize()` mengecek izin |
+| 5 | Teks UI lewat `t()`, key ada di `id.ts` **dan** `en.ts` |
+| 6 | Warna dari CSS variable — tampilan mode gelap ikut dicek |
+| 7 | Test Pest menutup: akses ditolak tanpa izin, happy path, dan **setiap aturan bisnis satu test** |
+| 8 | Perhitungan diuji dengan angka konkret, bukan sekadar "tidak null" |
+| 9 | `composer lint`, `composer analyse`, `npm run type-check`, `npx vitest run`, `php artisan test` — semua hijau, error Larastan tidak bertambah |
+| 10 | `task.md` diperbarui pada commit yang sama (lihat [§10](#10-aturan-pemeliharaan-dokumen-ini)) |
+
+---
+
+## 9. Keputusan arsitektur (ADR)
 
 ### ADR-001 — Permission dari database, bukan library
 **Status:** diterima · **Konteks:** butuh menu dan izin yang bisa diubah admin tanpa deploy.
@@ -278,7 +538,7 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 
 ---
 
-## 9. Aturan pemeliharaan dokumen ini
+## 10. Aturan pemeliharaan dokumen ini
 
 `task.md` ikut berubah **pada perubahan yang mengubah bentuk atau kemampuan sistem** — bukan pada setiap penekanan tombol simpan.
 
@@ -291,7 +551,7 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 | Tabel/kolom database berubah | [§5](#5-peta-modul) dan ADR terkait bila menyangkut keputusan |
 | Aturan atau larangan arsitektur berubah | [§4](#4-aturan-arsitektur) + `docs/ARCHITECTURE.md` |
 | Ditemukan utang teknis baru | [§6](#6-status-saat-ini) tabel utang teknis |
-| Keputusan arsitektur diambil/berubah | [§8](#8-keputusan-arsitektur-adr) — tambah ADR baru, jangan timpa yang lama |
+| Keputusan arsitektur diambil/berubah | [§9](#9-keputusan-arsitektur-adr) — tambah ADR baru, jangan timpa yang lama |
 | Istilah domain baru dipakai di kode | [§2](#2-glosarium-domain) |
 
 **Tidak perlu update kalau:** perbaikan typo, penyesuaian gaya, penggantian nama variabel lokal, atau perubahan yang tidak mengubah perilaku.
@@ -299,15 +559,16 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 **Tata cara:**
 1. Perbarui bagian yang relevan **pada commit yang sama** dengan perubahan kodenya.
 2. Perbarui tanggal *Terakhir diperbarui* di kepala dokumen.
-3. Tambahkan baris ke [§10](#10-riwayat-perubahan).
+3. Tambahkan baris ke [§11](#11-riwayat-perubahan).
 4. Item backlog yang selesai **dicentang**, bukan dihapus — riwayat kerja ikut jadi dokumentasi.
 
 ---
 
-## 10. Riwayat perubahan
+## 11. Riwayat perubahan
 
 | Tanggal | Perubahan |
 |---|---|
+| 2026-07-28 | **Breakdown seluruh proyek ERP**: backlog diperluas dari 3 modul menjadi 11 modul (§7.3–§7.14) dengan 134 task, dilengkapi peta ketergantungan antar modul (§7.0) dan Definition of Done (§8) sebagai syarat mencentang task |
 | 2026-07-28 | Gabungkan branch `arkan` (grup sidebar terbuka otomatis di halaman aktif, tinggi label Switch sejajar Input) dan `iki` (kode otomatis untuk invoice/pelanggan/pemasok/item, dropdown aksi halaman di navbar) |
 | 2026-07-28 | **Perbaikan penomoran kode**: urutan memakai perbandingan string, sehingga `CUST-999` dianggap lebih besar daripada `CUST-1000` dan penomoran macet setelah dokumen ke-999. Logika yang tersalin di 4 tempat disatukan jadi `App\Support\SequentialCode` (aturan) + trait `HasSequentialCode` (kueri), dengan 16 test termasuk batas 999 dan reset tahunan |
 | 2026-07-28 | **Perbaikan seeding menu**: `migrate:fresh --seed` hanya menghasilkan 8 menu inti — Invoice dan kelima menu Master Data hilang karena didaftarkan lewat command `module:sync`, bukan lewat seeder. Ditambah `ModuleSyncSeeder` di `DatabaseSeeder` (setelah `CoreMenuSeeder`) plus 5 test yang menjaga keutuhan tree menu |

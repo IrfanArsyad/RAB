@@ -9,7 +9,7 @@ Ikuti urutan ini. Melompati langkah menghasilkan modul yang tidak konsisten deng
 
 ## 0. Baca dulu
 
-- `task.md` — cek modul ini ada di peta modul (§5) dan backlog (§7). Kalau belum ada, tambahkan dulu sebelum menulis kode.
+- `task.md` — cek modul ini ada di peta modul (§5) dan backlog (§7), dan pastikan prasyaratnya sudah siap menurut urutan ketergantungan (§7.0). Kalau modulnya belum ada di peta, tambahkan dulu sebelum menulis kode.
 - `docs/ARCHITECTURE.md` — lapisan dan larangan.
 - Satu modul yang sudah jadi sebagai contoh hidup: `modules/Invoice/`.
 
@@ -114,4 +114,4 @@ ESLint di repo ini memang menyisakan ratusan *warning* gaya indentasi di semua m
 
 ## 7. Tutup pekerjaan
 
-Perbarui `task.md`: status modul di §5, centang item backlog di §7, catat utang teknis baru di §6, tambah ADR di §8 kalau ada keputusan arsitektur, dan tambahkan baris ke §10. Aturan lengkapnya ada di skill `erp-task`.
+Pastikan seluruh **Definition of Done (§8)** terpenuhi, lalu perbarui `task.md`: status modul di §5, centang item backlog di §7, catat utang teknis baru di §6, tambah ADR di §9 kalau ada keputusan arsitektur, dan tambahkan baris ke §11. Aturan lengkapnya ada di skill `erp-task`.
