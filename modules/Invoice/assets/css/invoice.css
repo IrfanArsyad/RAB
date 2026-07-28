@@ -193,10 +193,15 @@
     margin-bottom: 1rem;
 }
 
+/* color eksplisit di 3 aturan berikut (bukan cuma warisan dari .inv-sheet):
+ * base style global (`h1,h2{color:var(--text-strong)}`) menimpa warna warisan
+ * itu karena elemen judul di sini memang <h1>/<h2> — tanpa override ini,
+ * teksnya jadi nyaris putih/tak kebaca saat app sedang dark mode. */
 .inv-sheet-brand {
     font-size: 1.75rem;
     font-weight: 700;
     letter-spacing: -0.01em;
+    color: #111;
 }
 
 .inv-sheet-tagline {
@@ -209,11 +214,13 @@
     font-size: 1rem;
     font-weight: 700;
     text-decoration: underline;
+    color: #111;
 }
 
 .inv-sheet-subtitle {
     font-size: 1.0625rem;
     font-weight: 600;
+    color: #111;
 }
 
 .inv-sheet-meta {
@@ -244,6 +251,8 @@
 
 .inv-total-table {
     margin-top: 0.75rem;
+    table-layout: fixed;
+    width: 100%;
 }
 
 .inv-total-table td {
@@ -254,6 +263,7 @@
 .inv-total-label {
     text-align: right;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .inv-grand-total td {
@@ -265,36 +275,52 @@
 }
 
 /* Di dalam kertas, tabel selalu tampil gaya dokumen (terang) walau app
- * sedang dark mode — hasil cetak harus tetap hitam di atas putih. */
+ * sedang dark mode — hasil cetak harus tetap hitam di atas putih. Baris
+ * kategori/subtotal butuh override `color` eksplisit juga (bukan cuma
+ * background), karena base style `.inv-row--category`/`.inv-subtotal` sudah
+ * mengunci `color: var(--text-strong)` langsung di elemen <td>-nya — warisan
+ * `color: #111` dari `.inv-sheet` tidak bisa menimpa aturan yang sudah
+ * menyasar elemen yang sama secara langsung. */
 .inv-sheet .inv-table {
     color: #111;
 }
 
-.inv-sheet .inv-table thead th,
-.inv-sheet .inv-table td {
-    border-color: #d4d4d4;
+/* Garis grid dipertegas hanya di tabel rincian pekerjaan (bukan tabel total
+ * di bawahnya, yang sengaja tetap tampil ringkas tanpa kotak-kotak). */
+.inv-sheet .inv-table--view thead th,
+.inv-sheet .inv-table--view td {
+    border: 1px solid #999;
 }
 
-.inv-sheet .inv-table thead th {
-    background: #f1f3f5;
-    color: #333;
-    border: 1px solid #d4d4d4;
+.inv-sheet .inv-table--view thead th {
+    background: #eef0f2;
+    color: #111;
+    border: 1px solid #888;
+    font-weight: 700;
+}
+
+.inv-sheet .inv-total-table td {
+    border-bottom: 1px solid #ccc;
 }
 
 .inv-sheet .inv-row--category > td {
-    background: #eceff1;
+    background: #e4e7ea;
+    color: #111;
 }
 
 .inv-sheet .inv-row--group > td {
-    background: #f5f6f7;
+    background: #f0f1f2;
+    color: #111;
 }
 
 .inv-sheet .inv-subtotal > td {
-    background: #fdf8e3;
+    background: #fbf3cf;
+    color: #111;
 }
 
 .inv-sheet .inv-subtotal--category > td {
-    background: #e8f0fb;
+    background: #dce7f5;
+    color: #111;
 }
 
 @media print {

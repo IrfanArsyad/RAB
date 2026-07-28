@@ -30,6 +30,7 @@ const props = defineProps<{
     itemTypes: SelectOption[];
     categories: CategoryOption[];
     units: UnitOption[];
+    nextCode: string;
 }>();
 
 const { t } = useI18n();
@@ -200,6 +201,7 @@ function resetFilters(): void {
             :item-types="itemTypes"
             :categories="categories"
             :units="units"
+            :next-code="nextCode"
         />
     </AppLayout>
 </template>

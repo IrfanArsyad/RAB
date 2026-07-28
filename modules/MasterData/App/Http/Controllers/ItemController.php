@@ -61,6 +61,7 @@ class ItemController extends Controller
             'itemTypes' => ItemType::options(),
             'categories' => ItemCategory::query()->active()->orderBy('name')->get(['id', 'name']),
             'units' => Unit::query()->active()->orderBy('order')->get(['id', 'code', 'name']),
+            'nextCode' => $this->repository->nextCode(),
         ]);
     }
 

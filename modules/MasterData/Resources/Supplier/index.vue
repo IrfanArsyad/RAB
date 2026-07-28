@@ -21,6 +21,7 @@ const props = defineProps<{
     data: Paginated<SupplierRow>;
     filters: { search: string | null; sort: string | null; direction: 'asc' | 'desc'; type: string | null };
     supplierTypes: SelectOption[];
+    nextCode: string;
 }>();
 
 const { t } = useI18n();
@@ -163,6 +164,6 @@ const typeLabel = (value: string): string =>
             </DataTable>
         </div>
 
-        <SupplierModal v-model="modalOpen" :supplier="editing" :supplier-types="supplierTypes" />
+        <SupplierModal v-model="modalOpen" :supplier="editing" :supplier-types="supplierTypes" :next-code="nextCode" />
     </AppLayout>
 </template>
