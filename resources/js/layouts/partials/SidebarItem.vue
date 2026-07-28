@@ -8,7 +8,6 @@ import { resolveIcon } from '@/lib/icon';
 import { useNavLabel } from '@/composables/useNavLabel';
 
 const props = defineProps<{ node: ModuleNode; collapsed: boolean; depth?: number }>();
-const open = ref(false);
 const page = usePage();
 const { moduleLabel } = useNavLabel();
 const label = computed(() => moduleLabel(props.node.name, props.node.label));
@@ -19,6 +18,20 @@ const isActive = computed(() => {
     if (!props.node.url) return false;
     return currentPath.value === props.node.url || currentPath.value.startsWith(props.node.url + '/');
 });
+
+function containsActiveDescendant(node: ModuleNode): boolean {
+    return (node.children ?? []).some((child) => {
+        if (child.url && (currentPath.value === child.url || currentPath.value.startsWith(child.url + '/'))) {
+            return true;
+        }
+        return containsActiveDescendant(child);
+    });
+}
+
+// Grup dibuka otomatis kalau halaman aktif ada di dalamnya — layout di-remount
+// tiap navigasi Inertia (bukan persistent layout), jadi state manual `open`
+// akan selalu reset; deteksi dari route aktif yang tetap konsisten setelah remount.
+const open = ref(containsActiveDescendant(props.node));
 
 const Icon = computed(() => resolveIcon(props.node.icon, Folder));
 

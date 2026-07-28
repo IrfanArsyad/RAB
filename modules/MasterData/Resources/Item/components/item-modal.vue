@@ -143,7 +143,7 @@ function submit(): void {
             </FormField>
 
             <FormField :label="t('master.status')">
-                <label class="inline-flex cursor-pointer items-center gap-2">
+                <label class="flex h-9 cursor-pointer items-center gap-2">
                     <Switch v-model="form.is_active" />
                     <span class="text-sm">{{ form.is_active ? t('common.active') : t('common.inactive') }}</span>
                 </label>

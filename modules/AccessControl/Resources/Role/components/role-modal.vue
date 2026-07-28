@@ -155,7 +155,7 @@ function submit(): void {
                 <Textarea v-model="form.description" :rows="2" :disabled="isSuperAdmin" />
             </FormField>
             <FormField :label="t('common.status')">
-                <label class="inline-flex items-center gap-2 cursor-pointer">
+                <label class="flex h-9 items-center gap-2 cursor-pointer">
                     <Switch v-model="form.is_active" :disabled="isSuperAdmin" />
                     <span class="text-sm">{{ form.is_active ? t('roles.statusActive') : t('roles.statusInactive') }}</span>
                 </label>

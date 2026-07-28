@@ -34,7 +34,7 @@ const model = props.form;
                 <InputNumber v-model="model.order" :min="0" :format="false" />
             </FormField>
             <FormField :label="t('common.status')">
-                <label class="inline-flex h-10 items-center gap-2 cursor-pointer">
+                <label class="flex h-10 items-center gap-2 cursor-pointer">
                     <Switch v-model="model.active" />
                     <span class="text-sm">{{ model.active ? t('common.active') : t('common.inactive') }}</span>
                 </label>
