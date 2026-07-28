@@ -5,7 +5,7 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 const STORAGE_KEY = 'theme';
 
 const mode = ref<ThemeMode>(
-    (typeof localStorage !== 'undefined' && (localStorage.getItem(STORAGE_KEY) as ThemeMode)) || 'system',
+    (typeof localStorage !== 'undefined' && (localStorage.getItem(STORAGE_KEY) as ThemeMode)) || 'light',
 );
 
 function applyTheme(value: ThemeMode): void {

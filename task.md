@@ -175,7 +175,7 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 - **Modul Invoice/RAB**: struktur berjenjang tak terbatas (kategori → sub-kelompok → item), penomoran otomatis I/A/1, subtotal berjenjang, diskon (nominal/persen), PPN, halaman cetak A4.
 - **Modul MasterData**: Customer, Supplier, Satuan, Kategori Item, dan Item — CRUD penuh dengan izin terpisah per entitas, filter, dan seeder data awal (21 satuan konstruksi + 8 kategori pekerjaan).
 - **Aritmetika uang berbasis string** (`app/Support/Money.php`, BCMath) sesuai ADR-002.
-- Pengujian **hijau seluruhnya**: Pest 66 test (192 assertion), Vitest 23 test.
+- Pengujian **hijau seluruhnya**: Pest 66 test (192 assertion), Vitest 27 test.
 - Larastan turun dari 64 ke 49 error setelah trait `Searchable`/`Sortable` dibereskan.
 
 ### Utang teknis yang harus dibereskan
@@ -204,6 +204,9 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 - [x] Perbaiki `SettingService::get()` yang gagal membaca key ber-titik
 - [x] Hijaukan suite pengujian: `TrackLastActivity` tahan model setengah hydrate, `UserFactory` memuat ulang model & menghasilkan username yang lolos `alpha_dash`, test bawaan Breeze disesuaikan dengan aturan aplikasi
 - [x] Database test dipindah ke `erp_test`
+- [x] Perbaiki `DropdownMenu` yang terpotong ancestor ber-overflow (teleport ke `body` + posisi fixed)
+- [x] Tema default disetel ke light; opsi `system` tetap tersedia lewat ThemeToggle
+- [x] `search_path` PostgreSQL dan host/HTTPS dev server Vite dapat diatur lewat env
 
 ### 7.2 Modul MasterData *(inti selesai 2026-07-27)*
 
