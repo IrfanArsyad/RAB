@@ -10,7 +10,7 @@
 | **Stack** | PHP 8.3 · Laravel 13 · Inertia 2 · Vue 3 + TS · Tailwind 4 · PostgreSQL · nwidart/laravel-modules |
 | **Arsitektur** | Modular monolith, Controller → Action/Service → Repository (detail di [§4](#4-aturan-arsitektur)) |
 | **Database** | `rab` (PostgreSQL) · database test: `erp_test` |
-| **Terakhir diperbarui** | 2026-07-27 · modul MasterData (inti) selesai |
+| **Terakhir diperbarui** | 2026-07-28 · perbaikan seeding menu |
 
 ---
 
@@ -306,6 +306,7 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 
 | Tanggal | Perubahan |
 |---|---|
+| 2026-07-28 | **Perbaikan seeding menu**: `migrate:fresh --seed` hanya menghasilkan 8 menu inti — Invoice dan kelima menu Master Data hilang karena didaftarkan lewat command `module:sync`, bukan lewat seeder. Ditambah `ModuleSyncSeeder` di `DatabaseSeeder` (setelah `CoreMenuSeeder`) plus 5 test yang menjaga keutuhan tree menu |
 | 2026-07-27 | **Modul MasterData (inti)**: Customer, Supplier, Satuan, Kategori Item, dan Item dengan izin terpisah per entitas, filter jenis/kategori, proteksi hapus untuk data yang masih dipakai, dan seeder 21 satuan + 8 kategori pekerjaan. 18 test Pest |
 | 2026-07-27 | **ADR-002 diputuskan** dan diterapkan: `app/Support/Money.php` (BCMath, string berskala tetap) + 9 test unit yang membuktikan penjumlahan tidak menyimpang |
 | 2026-07-27 | **Perbaikan bug**: `ValidationException` pada request Inertia tertangkap handler umum dan berubah jadi halaman "Kesalahan Server" — form yang kolomnya belum lengkap tampak seperti error server, bukan pesan validasi. Test lama lolos karena tidak mengirim header `X-Inertia` |
