@@ -10,7 +10,7 @@
 | **Stack** | PHP 8.3 · Laravel 13 · Inertia 2 · Vue 3 + TS · Tailwind 4 · PostgreSQL · nwidart/laravel-modules |
 | **Arsitektur** | Modular monolith, Controller → Action/Service → Repository (detail di [§4](#4-aturan-arsitektur)) |
 | **Database** | `rab` (PostgreSQL) · database test: `erp_test` |
-| **Terakhir diperbarui** | 2026-07-28 · perbaikan seeding menu |
+| **Terakhir diperbarui** | 2026-07-28 · gabung branch `iki` & `arkan`, perbaikan penomoran kode |
 
 ---
 
@@ -189,6 +189,8 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 | UT-5 | `phpunit.xml` menunjuk sqlite `:memory:` padahal produksi PostgreSQL dan driver sqlite tidak terpasang | Test harus dijalankan dengan env override manual | Sedang |
 | UT-6 | `app/Http/Requests/ProfileUpdateRequest.php` tidak dipakai — `ProfileController::update()` memvalidasi inline dengan aturan berbeda (butuh `username`) | Dua sumber aturan yang bisa berbeda diam-diam | Rendah |
 | UT-7 | Larastan menyisakan 49 error di kode inti | Analisa statis belum bisa dijadikan gerbang CI | Rendah |
+| UT-8 | Kode otomatis dibuat saat form dibuka, bukan saat disimpan, dan kolomnya hanya `readonly` di UI | Dua orang yang membuka form bersamaan dapat kode sama; yang menyimpan belakangan kena error unique. Server juga masih menerima `code` kiriman klien apa adanya | Sedang |
+| UT-9 | Auto-code hanya dipasang di Pelanggan, Pemasok, dan Item — Satuan & Kategori Item masih manual | Perilaku form tidak seragam. Perlu diputuskan: seragamkan, atau tegaskan bahwa kode Satuan/Kategori memang bermakna (`m2`, `STRUKTUR`) sehingga sengaja manual | Rendah |
 
 ---
 
@@ -306,6 +308,8 @@ Legenda status: ✅ selesai · 🚧 dikerjakan · 📋 direncanakan · 💤 back
 
 | Tanggal | Perubahan |
 |---|---|
+| 2026-07-28 | Gabungkan branch `arkan` (grup sidebar terbuka otomatis di halaman aktif, tinggi label Switch sejajar Input) dan `iki` (kode otomatis untuk invoice/pelanggan/pemasok/item, dropdown aksi halaman di navbar) |
+| 2026-07-28 | **Perbaikan penomoran kode**: urutan memakai perbandingan string, sehingga `CUST-999` dianggap lebih besar daripada `CUST-1000` dan penomoran macet setelah dokumen ke-999. Logika yang tersalin di 4 tempat disatukan jadi `App\Support\SequentialCode` (aturan) + trait `HasSequentialCode` (kueri), dengan 16 test termasuk batas 999 dan reset tahunan |
 | 2026-07-28 | **Perbaikan seeding menu**: `migrate:fresh --seed` hanya menghasilkan 8 menu inti — Invoice dan kelima menu Master Data hilang karena didaftarkan lewat command `module:sync`, bukan lewat seeder. Ditambah `ModuleSyncSeeder` di `DatabaseSeeder` (setelah `CoreMenuSeeder`) plus 5 test yang menjaga keutuhan tree menu |
 | 2026-07-27 | **Modul MasterData (inti)**: Customer, Supplier, Satuan, Kategori Item, dan Item dengan izin terpisah per entitas, filter jenis/kategori, proteksi hapus untuk data yang masih dipakai, dan seeder 21 satuan + 8 kategori pekerjaan. 18 test Pest |
 | 2026-07-27 | **ADR-002 diputuskan** dan diterapkan: `app/Support/Money.php` (BCMath, string berskala tetap) + 9 test unit yang membuktikan penjumlahan tidak menyimpang |

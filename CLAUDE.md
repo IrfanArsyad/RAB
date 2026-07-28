@@ -19,7 +19,8 @@ PHP 8.3+ · Laravel 13 · Inertia 2 · Vue 3 (Composition API + TS) · Tailwind 
 ## Perintah
 | Aksi | Perintah |
 |---|---|
-| Dev (serve+queue+pail+vite) | `composer dev` |
+| Dev (serve+queue+vite) | `composer dev` |
+| Tail log realtime | `php artisan pail` (terpisah; butuh ext-pcntl, tidak jalan di Windows) |
 | Test PHP | `composer test` (Pest) |
 | Test JS | `npm run test` (Vitest) |
 | Lint | `composer lint` (Pint + ESLint) · `./vendor/bin/pint` saja untuk PHP |

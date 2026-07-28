@@ -29,7 +29,7 @@ php artisan key:generate
 # atur DB_DATABASE / DB_USERNAME / DB_PASSWORD di .env sesuai PostgreSQL lokal
 php artisan migrate --seed   # sudah termasuk module:sync (menu Invoice & Master Data)
 php artisan storage:link
-composer dev   # serve + queue + pail + vite paralel
+composer dev   # serve + queue + vite paralel
 ```
 
 Login admin awal:
@@ -45,7 +45,8 @@ Login admin awal:
 | `php artisan module:sync` | Sinkronisasi modul ke tabel `module_groups` & `modules` (baca `Config/menu.php` tiap modul). Sudah dipanggil otomatis oleh `db:seed`; jalankan manual setelah menambah/mengubah `Config/menu.php`. |
 | `php artisan module:make-crud {Module} {Model}` | Generate modul CRUD lengkap dari `stubs/erp/`. |
 | `php artisan logs:prune` | Pangkas `admin_logs` & `system_logs` sesuai retensi. |
-| `composer dev` | Server + queue + pail + vite paralel. |
+| `composer dev` | Server + queue + vite paralel. |
+| `php artisan pail` | Tail log realtime. Dijalankan terpisah karena butuh `ext-pcntl` yang tidak tersedia di Windows. |
 | `composer test` | Test Pest. |
 | `npm run test` | Test Vitest. |
 | `composer lint` | Pint + ESLint. |

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Modules\MasterData\App\Repositories;
 
 use App\Support\BaseRepository;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\Concerns\HasSequentialCode;
 use Modules\MasterData\App\Models\Customer;
 
 class CustomerRepository extends BaseRepository
 {
+    use HasSequentialCode;
+
     private const string CODE_PREFIX = 'CUST-';
 
     protected function model(): string
@@ -17,24 +19,9 @@ class CustomerRepository extends BaseRepository
         return Customer::class;
     }
 
-    /**
-     * Kode berikutnya, mis. CUST-001, CUST-002. Dihitung dari kode terbesar
-     * yang sudah ada (termasuk yang soft-delete) supaya tidak pernah bentrok
-     * dengan constraint unique di kolom `code`.
-     */
+    /** Kode berikutnya, mis. CUST-001. */
     public function nextCode(): string
     {
-        /** @var Builder<Customer> $query */
-        $query = $this->query();
-
-        $last = $query
-            ->withTrashed()
-            ->where('code', 'like', self::CODE_PREFIX.'%')
-            ->orderByDesc('code')
-            ->value('code');
-
-        $sequence = $last === null ? 1 : ((int) substr($last, strlen(self::CODE_PREFIX))) + 1;
-
-        return self::CODE_PREFIX.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+        return $this->nextSequentialCode(self::CODE_PREFIX);
     }
 }

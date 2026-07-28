@@ -28,17 +28,12 @@ class InvoiceService
     public function __construct(private readonly InvoiceRepository $repository) {}
 
     /**
-     * Kode berikutnya untuk tahun berjalan. Nomor urut reset tiap tahun dan
-     * dihitung dari kode terbesar yang sudah ada (termasuk yang soft-delete)
-     * supaya tidak pernah bentrok dengan constraint unique di DB.
+     * Kode berikutnya untuk tahun berjalan. Tahun ikut masuk prefix sehingga
+     * nomor urut otomatis mulai lagi dari 001 setiap ganti tahun.
      */
     public function nextCode(): string
     {
-        $prefix = self::CODE_PREFIX.now()->year.'-';
-        $last = $this->repository->maxCodeWithPrefix($prefix);
-        $sequence = $last === null ? 1 : ((int) substr($last, strlen($prefix))) + 1;
-
-        return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+        return $this->repository->nextSequentialCode(self::CODE_PREFIX.now()->year.'-');
     }
 
     /**

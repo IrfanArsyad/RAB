@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Modules\MasterData\App\Repositories;
 
 use App\Support\BaseRepository;
+use App\Support\Concerns\HasSequentialCode;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\MasterData\App\Models\Item;
 
 class ItemRepository extends BaseRepository
 {
+    use HasSequentialCode;
+
     private const string CODE_PREFIX = 'MAT-';
 
     protected function model(): string
@@ -17,25 +20,10 @@ class ItemRepository extends BaseRepository
         return Item::class;
     }
 
-    /**
-     * Kode berikutnya, mis. MAT-001, MAT-002. Dihitung dari kode terbesar yang
-     * sudah ada (termasuk yang soft-delete) supaya tidak pernah bentrok dengan
-     * constraint unique di kolom `code`.
-     */
+    /** Kode berikutnya, mis. MAT-001. */
     public function nextCode(): string
     {
-        /** @var Builder<Item> $query */
-        $query = $this->query();
-
-        $last = $query
-            ->withTrashed()
-            ->where('code', 'like', self::CODE_PREFIX.'%')
-            ->orderByDesc('code')
-            ->value('code');
-
-        $sequence = $last === null ? 1 : ((int) substr($last, strlen(self::CODE_PREFIX))) + 1;
-
-        return self::CODE_PREFIX.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+        return $this->nextSequentialCode(self::CODE_PREFIX);
     }
 
     /**
