@@ -27,8 +27,7 @@ npm install
 cp .env.example .env
 php artisan key:generate
 # atur DB_DATABASE / DB_USERNAME / DB_PASSWORD di .env sesuai PostgreSQL lokal
-php artisan migrate --seed
-php artisan module:sync
+php artisan migrate --seed   # sudah termasuk module:sync (menu Invoice & Master Data)
 php artisan storage:link
 composer dev   # serve + queue + pail + vite paralel
 ```
@@ -43,7 +42,7 @@ Login admin awal:
 
 | Perintah | Kegunaan |
 |---|---|
-| `php artisan module:sync` | Sinkronisasi modul ke tabel `module_groups` & `modules` (baca `Config/menu.php` tiap modul). |
+| `php artisan module:sync` | Sinkronisasi modul ke tabel `module_groups` & `modules` (baca `Config/menu.php` tiap modul). Sudah dipanggil otomatis oleh `db:seed`; jalankan manual setelah menambah/mengubah `Config/menu.php`. |
 | `php artisan module:make-crud {Module} {Model}` | Generate modul CRUD lengkap dari `stubs/erp/`. |
 | `php artisan logs:prune` | Pangkas `admin_logs` & `system_logs` sesuai retensi. |
 | `composer dev` | Server + queue + pail + vite paralel. |

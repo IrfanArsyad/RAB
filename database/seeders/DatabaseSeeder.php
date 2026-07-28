@@ -11,7 +11,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            // Menu inti + grup modul. Harus paling awal: ModuleSyncSeeder
+            // mencari grup berdasarkan nama, dan SampleRolesSeeder memetakan
+            // izin berdasarkan ID modul.
             CoreMenuSeeder::class,
+            ModuleSyncSeeder::class,
+
             RoleSeeder::class,
             AdminUserSeeder::class,
             SettingsSeeder::class,
