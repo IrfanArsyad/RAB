@@ -47,64 +47,58 @@ function toNumber(raw: string): number | null {
 </script>
 
 <template>
-    <div class="inv-summary space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-xs)]">
-        <div class="flex items-center justify-between gap-4 text-sm">
-            <span class="text-[var(--text-muted)]">{{ t('invoices.subtotal') }}</span>
-            <span class="font-medium tabular-nums text-[var(--text-strong)]">{{ formatMoney(totals.subtotal) }}</span>
-        </div>
+    <div class="inv-summary grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 text-sm shadow-[var(--shadow-xs)]">
+        <span class="text-[var(--text-muted)]">{{ t('invoices.subtotal') }}</span>
+        <span class="justify-self-end font-medium tabular-nums text-[var(--text-strong)]">{{ formatMoney(totals.subtotal) }}</span>
 
-        <div class="flex items-center justify-between gap-4 text-sm">
-            <span class="text-[var(--text-muted)]">{{ t('invoices.discount') }}</span>
-            <div v-if="editable" class="flex items-center gap-1.5">
-                <Select
-                    class="!h-8 !w-16"
-                    :model-value="discountType"
-                    :options="discountOptions"
-                    @update:model-value="emit('update:discountType', $event as DiscountType)"
-                />
-                <Input
-                    class="!h-8 w-28 text-right"
-                    type="text"
-                    :model-value="discountValue ?? ''"
-                    placeholder="0"
-                    @update:model-value="emit('update:discountValue', toNumber($event))"
-                />
-            </div>
-            <span v-else class="tabular-nums text-[var(--text-default)]">
-                {{ discountType === 'percent' ? `${discountValue ?? 0}%` : formatMoney(discountValue) }}
-            </span>
+        <span class="text-[var(--text-muted)]">{{ t('invoices.discount') }}</span>
+        <div v-if="editable" class="grid grid-cols-[4rem_7rem] justify-self-end gap-1.5">
+            <Select
+                class="!h-8 !w-16"
+                :model-value="discountType"
+                :options="discountOptions"
+                @update:model-value="emit('update:discountType', $event as DiscountType)"
+            />
+            <Input
+                class="!h-8 !pr-2 text-right"
+                type="text"
+                :model-value="discountValue ?? ''"
+                placeholder="0"
+                @update:model-value="emit('update:discountValue', toNumber($event))"
+            />
         </div>
+        <span v-else class="justify-self-end tabular-nums text-[var(--text-default)]">
+            {{ discountType === 'percent' ? `${discountValue ?? 0}%` : formatMoney(discountValue) }}
+        </span>
 
-        <div v-if="totals.discountAmount > 0" class="flex items-center justify-between gap-4 text-sm">
+        <template v-if="totals.discountAmount > 0">
             <span class="text-[var(--text-muted)]">{{ t('invoices.discountAmount') }}</span>
-            <span class="tabular-nums text-[var(--status-danger-fg)]">− {{ formatMoney(totals.discountAmount) }}</span>
-        </div>
+            <span class="justify-self-end tabular-nums text-[var(--status-danger-fg)]">− {{ formatMoney(totals.discountAmount) }}</span>
+        </template>
 
-        <div class="flex items-center justify-between gap-4 text-sm">
-            <span class="text-[var(--text-muted)]">{{ t('invoices.tax') }}</span>
-            <div v-if="editable" class="flex items-center gap-1.5">
-                <Input
-                    class="!h-8 w-20 text-right"
-                    type="text"
-                    :model-value="taxPercent ?? ''"
-                    placeholder="0"
-                    @update:model-value="emit('update:taxPercent', toNumber($event))"
-                />
-                <span class="text-sm text-[var(--text-muted)]">%</span>
-            </div>
-            <span v-else class="tabular-nums text-[var(--text-default)]">{{ taxPercent ?? 0 }}%</span>
+        <span class="text-[var(--text-muted)]">{{ t('invoices.tax') }}</span>
+        <div v-if="editable" class="grid grid-cols-[4rem_7rem] justify-self-end gap-1.5">
+            <span class="flex h-8 items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--surface-sunken)] text-xs text-[var(--text-muted)]">%</span>
+            <Input
+                class="!h-8 !pr-2 text-right"
+                type="text"
+                :model-value="taxPercent ?? ''"
+                placeholder="0"
+                @update:model-value="emit('update:taxPercent', toNumber($event))"
+            />
         </div>
+        <span v-else class="justify-self-end tabular-nums text-[var(--text-default)]">{{ taxPercent ?? 0 }}%</span>
 
-        <div v-if="totals.taxAmount > 0" class="flex items-center justify-between gap-4 text-sm">
+        <template v-if="totals.taxAmount > 0">
             <span class="text-[var(--text-muted)]">{{ t('invoices.taxAmount') }}</span>
-            <span class="tabular-nums text-[var(--text-default)]">{{ formatMoney(totals.taxAmount) }}</span>
-        </div>
+            <span class="justify-self-end tabular-nums text-[var(--text-default)]">{{ formatMoney(totals.taxAmount) }}</span>
+        </template>
 
-        <div class="flex items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-3">
-            <span class="text-sm font-semibold text-[var(--text-strong)]">{{ t('invoices.total') }}</span>
-            <span class="text-lg font-semibold tabular-nums text-[var(--text-strong)]">
-                Rp {{ formatMoney(totals.total) }}
-            </span>
-        </div>
+        <div class="col-span-2 border-t border-[var(--border-subtle)]" />
+
+        <span class="font-semibold text-[var(--text-strong)]">{{ t('invoices.total') }}</span>
+        <span class="justify-self-end text-lg font-semibold tabular-nums text-[var(--text-strong)]">
+            Rp {{ formatMoney(totals.total) }}
+        </span>
     </div>
 </template>

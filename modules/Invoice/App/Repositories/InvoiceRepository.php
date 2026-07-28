@@ -33,4 +33,26 @@ class InvoiceRepository extends BaseRepository
     {
         return $invoice->load(['items', 'creator:id,name']);
     }
+
+    /**
+     * Kode terbesar yang berawalan `$prefix`, dipakai untuk menentukan nomor
+     * urut berikutnya. Ikut memeriksa baris yang sudah soft-delete karena
+     * constraint unique di kolom `code` tidak peduli status hapus.
+     */
+    public function maxCodeWithPrefix(string $prefix): ?string
+    {
+        /**
+         * BaseRepository::query() generik (bukan per-model), jadi Larastan
+         * tidak tahu Invoice pakai SoftDeletes tanpa anotasi ini.
+         *
+         * @var Builder<Invoice> $query
+         */
+        $query = $this->query();
+
+        return $query
+            ->withTrashed()
+            ->where('code', 'like', $prefix.'%')
+            ->orderByDesc('code')
+            ->value('code');
+    }
 }

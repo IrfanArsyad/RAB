@@ -82,6 +82,7 @@ export default {
         language: 'Bahasa',
         toggleSidebar: 'Buka/tutup sidebar',
         openMenu: 'Buka menu',
+        pageActions: 'Aksi halaman',
     },
     sidebar: {
         collapse: 'Tutup',

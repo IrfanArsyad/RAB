@@ -14,6 +14,7 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/DropdownMenu';
 import NotificationBell from '@/components/shared/NotificationBell.vue';
+import { usePageActions } from '@/composables/usePageActions';
 import type { User } from '@/types';
 
 const emit = defineEmits<{ toggleMobile: []; toggleCollapsed: [] }>();
@@ -21,6 +22,7 @@ const emit = defineEmits<{ toggleMobile: []; toggleCollapsed: [] }>();
 const page = usePage();
 const { t } = useI18n();
 const user = computed<User | null>(() => (page.props.auth as { user: User | null })?.user ?? null);
+const { pageActions } = usePageActions();
 
 function logout(): void {
     router.post('/logout');
@@ -66,6 +68,28 @@ function openSearch(): void {
             <NotificationBell />
             <LocaleSwitcher />
             <ThemeToggle />
+
+            <DropdownMenu v-if="pageActions.length" align="end">
+                <template #trigger>
+                    <button
+                        type="button"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-default)] transition-colors"
+                        :aria-label="t('topbar.pageActions')"
+                    >
+                        <Menu class="h-4 w-4" />
+                    </button>
+                </template>
+                <DropdownMenuItem
+                    v-for="(action, i) in pageActions"
+                    :key="i"
+                    :as="action.href ? 'link' : 'button'"
+                    :href="action.href"
+                    :variant="action.variant"
+                    @click="action.onClick?.()"
+                >
+                    <component :is="action.icon" class="h-4 w-4 mr-2" /> {{ action.label }}
+                </DropdownMenuItem>
+            </DropdownMenu>
 
             <DropdownMenu align="end">
                 <template #trigger>

@@ -2,12 +2,12 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Building2, CalendarDays, MapPin, Pencil, Printer, Trash2, User } from 'lucide-vue-next';
 import { useI18n } from 'vue-i18n';
-import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import AppLayout from '@/layouts/AppLayout.vue';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import { useConfirm } from '@/composables/useConfirm';
 import { usePermission } from '@/composables/usePermission';
+import { setPageActions } from '@/composables/usePageActions';
 import InvoiceSummary from './components/InvoiceSummary.vue';
 import InvoiceViewTable from './components/InvoiceViewTable.vue';
 import { formatDate } from './format';
@@ -29,6 +29,18 @@ async function hapus(): Promise<void> {
     if (!ok) return;
     router.delete(`/invoices/${props.invoice.id}`);
 }
+
+// Muncul sebagai dropdown ⋮ di navbar global (Topbar), bukan tombol lokal —
+// lihat usePageActions untuk kenapa Topbar tetap tidak tahu apa-apa soal Invoice.
+setPageActions([
+    { label: t('invoices.actionPrint'), icon: Printer, href: `/invoices/${props.invoice.id}/print` },
+    ...(can('update', 'invoice')
+        ? [{ label: t('common.edit'), icon: Pencil, href: `/invoices/${props.invoice.id}/edit` }]
+        : []),
+    ...(can('delete', 'invoice')
+        ? [{ label: t('common.delete'), icon: Trash2, onClick: hapus, variant: 'destructive' as const }]
+        : []),
+]);
 </script>
 
 <template>
@@ -38,19 +50,7 @@ async function hapus(): Promise<void> {
             <PageHeader
                 :title="invoice.title"
                 :breadcrumbs="[{ label: t('invoices.title'), href: '/invoices' }, { label: invoice.code }]"
-            >
-                <template #actions>
-                    <Button as="a" :href="`/invoices/${invoice.id}/print`" variant="outline">
-                        <Printer class="h-4 w-4" /> {{ t('invoices.actionPrint') }}
-                    </Button>
-                    <Button v-if="can('update', 'invoice')" as="link" :href="`/invoices/${invoice.id}/edit`" variant="outline">
-                        <Pencil class="h-4 w-4" /> {{ t('common.edit') }}
-                    </Button>
-                    <Button v-if="can('delete', 'invoice')" variant="destructive" @click="hapus">
-                        <Trash2 class="h-4 w-4" /> {{ t('common.delete') }}
-                    </Button>
-                </template>
-            </PageHeader>
+            />
 
             <Card>
                 <CardContent class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -94,14 +94,15 @@ async function hapus(): Promise<void> {
                 </div>
             </div>
 
-            <div class="grid gap-5 lg:grid-cols-[1fr_360px]">
-                <div class="hidden lg:block" />
-                <InvoiceSummary
-                    :subtotal="invoice.subtotal"
-                    :discount-type="invoice.discount_type"
-                    :discount-value="invoice.discount_value"
-                    :tax-percent="invoice.tax_percent"
-                />
+            <div class="flex justify-end">
+                <div class="w-full lg:max-w-md">
+                    <InvoiceSummary
+                        :subtotal="invoice.subtotal"
+                        :discount-type="invoice.discount_type"
+                        :discount-value="invoice.discount_value"
+                        :tax-percent="invoice.tax_percent"
+                    />
+                </div>
             </div>
         </div>
     </AppLayout>
