@@ -82,6 +82,7 @@ export default {
         language: 'Language',
         toggleSidebar: 'Toggle sidebar',
         openMenu: 'Open menu',
+        pageActions: 'Page actions',
     },
     sidebar: {
         collapse: 'Collapse',

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { router } from '@inertiajs/vue3';
-import { Save, X } from 'lucide-vue-next';
+import { Save, Sparkles, X } from 'lucide-vue-next';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { DatePicker } from '@/components/ui/DatePicker';
@@ -22,6 +22,8 @@ import type { InvoiceDetail, InvoiceForm as InvoiceFormData } from '../types';
 const props = defineProps<{
     invoice?: InvoiceDetail | null;
     units: string[];
+    /** Kode yang sudah disiapkan backend untuk invoice baru — lihat InvoiceService::nextCode(). */
+    nextCode?: string;
 }>();
 
 const { t } = useI18n();
@@ -31,7 +33,7 @@ const isEdit = computed(() => Boolean(props.invoice));
 const tree = useInvoiceTree(props.invoice?.items ?? []);
 
 const { form, submit } = useAppForm<InvoiceFormData>({
-    code: props.invoice?.code ?? '',
+    code: props.invoice?.code ?? props.nextCode ?? '',
     title: props.invoice?.title ?? '',
     client_name: props.invoice?.client_name ?? '',
     client_address: props.invoice?.client_address ?? '',
@@ -81,7 +83,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
         <Card>
             <CardContent class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
                 <FormField :label="t('invoices.fieldCode')" required :error="form.errors.code">
-                    <Input v-model="form.code" :placeholder="t('invoices.placeholderCode')" />
+                    <Input v-model="form.code" readonly :placeholder="t('invoices.placeholderCode')">
+                        <template #suffix><Sparkles class="h-4 w-4 text-[var(--brand-soft-fg)]" /></template>
+                    </Input>
                 </FormField>
 
                 <FormField :label="t('invoices.fieldTitle')" required :error="form.errors.title" class="lg:col-span-2">

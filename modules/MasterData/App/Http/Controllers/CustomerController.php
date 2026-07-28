@@ -47,6 +47,7 @@ class CustomerController extends Controller
                 'direction' => $dto->direction,
             ],
             'partyTypes' => PartyType::options(),
+            'nextCode' => $this->repository->nextCode(),
         ]);
     }
 

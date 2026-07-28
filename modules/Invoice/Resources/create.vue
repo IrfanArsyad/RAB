@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import InvoiceForm from './components/InvoiceForm.vue';
 
-defineProps<{ units: string[] }>();
+defineProps<{ units: string[]; nextCode: string }>();
 
 const { t } = useI18n();
 </script>
@@ -20,7 +20,7 @@ const { t } = useI18n();
                 :breadcrumbs="[{ label: t('invoices.title'), href: '/invoices' }, { label: t('common.create') }]"
             />
 
-            <InvoiceForm :units="units" />
+            <InvoiceForm :units="units" :next-code="nextCode" />
         </div>
     </AppLayout>
 </template>

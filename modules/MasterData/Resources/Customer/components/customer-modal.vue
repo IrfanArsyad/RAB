@@ -2,6 +2,7 @@
 import { useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Sparkles } from 'lucide-vue-next';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { FormModal } from '@/components/ui/Modal';
@@ -14,6 +15,8 @@ const props = defineProps<{
     modelValue: boolean;
     customer: CustomerRow | null;
     partyTypes: SelectOption[];
+    /** Kode yang sudah disiapkan backend untuk pelanggan baru — lihat CustomerRepository::nextCode(). */
+    nextCode: string;
 }>();
 
 const emit = defineEmits<{ 'update:modelValue': [v: boolean] }>();
@@ -48,7 +51,7 @@ watch(
     (open) => {
         if (!open) return;
         form.clearErrors();
-        Object.assign(form, props.customer ? { ...blank, ...props.customer } : blank);
+        Object.assign(form, props.customer ? { ...blank, ...props.customer } : { ...blank, code: props.nextCode });
     },
 );
 
@@ -79,7 +82,9 @@ function submit(): void {
     >
         <div class="grid gap-3.5 sm:grid-cols-2">
             <FormField :label="t('master.code')" :error="form.errors.code" required>
-                <Input v-model="form.code" placeholder="CUST-001" />
+                <Input v-model="form.code" readonly placeholder="CUST-001">
+                    <template #suffix><Sparkles class="h-4 w-4 text-[var(--brand-soft-fg)]" /></template>
+                </Input>
             </FormField>
             <FormField :label="t('master.type')" :error="form.errors.type" required>
                 <Select v-model="form.type" :options="typeOptions" />

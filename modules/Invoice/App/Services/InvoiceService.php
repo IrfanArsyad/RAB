@@ -22,7 +22,24 @@ class InvoiceService
     /** Kunci penampung level akar pada peta anak-per-induk. */
     private const string ROOT_KEY = '';
 
+    /** Prefix kode invoice: RAB-{tahun}-{urut 3 digit}, mis. RAB-2026-001. */
+    private const string CODE_PREFIX = 'RAB-';
+
     public function __construct(private readonly InvoiceRepository $repository) {}
+
+    /**
+     * Kode berikutnya untuk tahun berjalan. Nomor urut reset tiap tahun dan
+     * dihitung dari kode terbesar yang sudah ada (termasuk yang soft-delete)
+     * supaya tidak pernah bentrok dengan constraint unique di DB.
+     */
+    public function nextCode(): string
+    {
+        $prefix = self::CODE_PREFIX.now()->year.'-';
+        $last = $this->repository->maxCodeWithPrefix($prefix);
+        $sequence = $last === null ? 1 : ((int) substr($last, strlen($prefix))) + 1;
+
+        return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+    }
 
     /**
      * @param  array<string, mixed>  $data

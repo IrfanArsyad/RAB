@@ -45,6 +45,7 @@ class InvoiceController extends Controller
     {
         return Inertia::render('invoice::create', [
             'units' => $this->units(),
+            'nextCode' => $this->service->nextCode(),
         ]);
     }
 

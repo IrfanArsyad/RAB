@@ -20,6 +20,7 @@ const props = defineProps<{
     data: Paginated<CustomerRow>;
     filters: { search: string | null; sort: string | null; direction: 'asc' | 'desc' };
     partyTypes: SelectOption[];
+    nextCode: string;
 }>();
 
 const { t } = useI18n();
@@ -134,6 +135,6 @@ const typeLabel = (value: string): string =>
             </DataTable>
         </div>
 
-        <CustomerModal v-model="modalOpen" :customer="editing" :party-types="partyTypes" />
+        <CustomerModal v-model="modalOpen" :customer="editing" :party-types="partyTypes" :next-code="nextCode" />
     </AppLayout>
 </template>

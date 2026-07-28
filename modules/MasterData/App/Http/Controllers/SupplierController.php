@@ -49,6 +49,7 @@ class SupplierController extends Controller
                 'type' => $type !== '' ? $type : null,
             ],
             'supplierTypes' => SupplierType::options(),
+            'nextCode' => $this->repository->nextCode(),
         ]);
     }
 
